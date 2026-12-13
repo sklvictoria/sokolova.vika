@@ -1,9 +1,9 @@
-#include <linux/module.h>
+\#include <linux/module.h>
 #include <linux/blkdev.h>
 #include <linux/blk-mq.h>
 
-#define DEV_NAME "zero"
-#define DEV_SIZE (1024 * 1024) 
+#define DEV_NAME "myzero"      
+#define DEV_SIZE (1024 * 1024)  
 
 static int major_num;
 static struct gendisk *disk;
@@ -14,8 +14,8 @@ static struct blk_mq_tag_set tag_set = {
     .numa_node    = NUMA_NO_NODE,
 };
 
-static blk_status_t zero_queue_rq(struct blk_mq_hw_ctx *hctx,
-                                  const struct blk_mq_queue_data *bd)
+static blk_status_t myzero_queue_rq(struct blk_mq_hw_ctx *hctx,
+                                    const struct blk_mq_queue_data *bd)
 {
     struct request *rq = bd->rq;
     struct bio_vec bvec;
@@ -38,15 +38,15 @@ static blk_status_t zero_queue_rq(struct blk_mq_hw_ctx *hctx,
     return BLK_STS_OK;
 }
 
-static const struct blk_mq_ops zero_mq_ops = {
-    .queue_rq = zero_queue_rq,
+static const struct blk_mq_ops myzero_mq_ops = {
+    .queue_rq = myzero_queue_rq,
 };
 
-static const struct block_device_operations zero_fops = {
+static const struct block_device_operations myzero_fops = {
     .owner = THIS_MODULE,
 };
 
-static int __init zero_init(void)
+static int __init myzero_init(void)
 {
     int ret;
 
@@ -54,7 +54,7 @@ static int __init zero_init(void)
     if (major_num < 0)
         return major_num;
 
-    tag_set.ops = &zero_mq_ops;
+    tag_set.ops = &myzero_mq_ops;
 
     ret = blk_mq_alloc_tag_set(&tag_set);
     if (ret)
@@ -69,7 +69,7 @@ static int __init zero_init(void)
     disk->major       = major_num;
     disk->first_minor = 0;
     disk->minors      = 1;
-    disk->fops        = &zero_fops;
+    disk->fops        = &myzero_fops;
     strscpy(disk->disk_name, DEV_NAME, DISK_NAME_LEN);
     set_capacity(disk, DEV_SIZE / 512);
 
@@ -77,7 +77,7 @@ static int __init zero_init(void)
     if (ret)
         goto err_disk;
 
-    printk(KERN_INFO "zero: loaded, major=%d\n", major_num);
+    printk(KERN_INFO "myzero: loaded, major=%d\n", major_num); 
     return 0;
 
 err_disk:
@@ -89,15 +89,15 @@ err_unregister:
     return ret;
 }
 
-static void __exit zero_exit(void)
+static void __exit myzero_exit(void)
 {
     del_gendisk(disk);
     put_disk(disk);
     blk_mq_free_tag_set(&tag_set);
     unregister_blkdev(major_num, DEV_NAME);
-    printk(KERN_INFO "zero: unloaded\n");
+    printk(KERN_INFO "myzero: unloaded\n");
 }
 
-module_init(zero_init);
-module_exit(zero_exit);
+module_init(myzero_init);
+module_exit(myzero_exit);
 MODULE_LICENSE("GPL");
