@@ -60,7 +60,7 @@ static int __init myzero_init(void)
     if (ret)
         goto err_unregister;
 
-    disk = blk_mq_alloc_disk(&tag_set, NULL);
+    disk = blk_mq_alloc_disk(&tag_set, NULL, NULL);
     if (IS_ERR(disk)) {
         ret = PTR_ERR(disk);
         goto err_tag_set;
