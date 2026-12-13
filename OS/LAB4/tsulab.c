@@ -2,7 +2,7 @@
 #include <linux/module.h>
 #include <linux/proc_fs.h>
 #include <linux/seq_file.h>
-#include <linux/slab.h>
+#include <linux/delay.h>
 #include <linux/workqueue.h>
 #include <linux/mutex.h>
 #include <linux/random.h>
@@ -123,7 +123,7 @@ static int __init tsulab_init(void) {
         if (!item) continue;
 
         item->id = ++work_counter;
-        item->stages = (get_random_int() % 4) + 2;
+        item->stages = (get_random_u32() % 4) + 2;
         item->current_stage = 0;
         item->cancel = false;
         INIT_WORK(&item->work, work_handler);
