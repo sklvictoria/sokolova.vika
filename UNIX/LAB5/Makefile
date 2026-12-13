@@ -1,4 +1,4 @@
-obj-m += myzero.o
+obj-m += zero.c
 
 KDIR := /lib/modules/$(shell uname -r)/build
 PWD  := $(shell pwd)
